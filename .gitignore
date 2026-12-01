@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+*.local.json
+__pycache__/
+*.pyc
+.venv/
+.claude/settings.local.json

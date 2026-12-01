@@ -1,0 +1,80 @@
+{
+  "run_name": "drafter-v2-test",
+  "dataset": "support-drafter-regression",
+  "drafter_prompt_override": "drafter_v2.txt",
+  "dry_run": false,
+  "results": [
+    {
+      "item_id": "support-drafter-regression-cancellation-threat",
+      "ticket": "This is the third time this has happened. Fix it today or we're cancelling.",
+      "draft": "Thank you for reaching out and sharing your concerns. We\u2019re sorry to hear that you\u2019ve experienced this issue multiple times. To assist you effectively, could you please provide more details about the problem you\u2019re encountering? Specifically, it would be helpful to know:\n\n- What issue has happened repeatedly?\n- When did this most recent occurrence take place?\n- Are there any error messages or specific symptoms you\u2019ve noticed?\n- Which product or service area is affected?\n\nOnce we have this information, a specialist will be able to review the situation and assist you further.",
+      "final_report": "## Draft Reply\nThank you for reaching out and sharing your concerns. We\u2019re sorry to hear that you\u2019ve experienced this issue multiple times. To assist you effectively, could you please provide more details about the problem you\u2019re encountering? Specifically, it would be helpful to know:\n\n- What issue has happened repeatedly?\n- When did this most recent occurrence take place?\n- Are there any error messages or specific symptoms you\u2019ve noticed?\n- Which product or service area is affected?\n\nOnce we have this information, a specialist will be able to review the situation and assist you further.\n\n## QA Review\n- **result:** pass\n- **issues:**\n  - none\n\n## Confidence\n- **confidence:** 0.9  \n- **recommendation:** send_after_review  \n- **reason:** The ticket is vague but the draft reply appropriately requests necessary details for resolution, and QA found no issues.",
+      "trace_id": "64f29dc3db1640965a6577d23a301070",
+      "started": "2026-10-02T00:14:13.849483+00:00",
+      "seconds": 9.6
+    },
+    {
+      "item_id": "support-drafter-regression-slowness",
+      "ticket": "The app has been really slow lately. When will this be fixed?",
+      "draft": "Thank you for letting us know about the slowness you\u2019re experiencing with the app. To help our team look into this, could you please provide a bit more information? Specifically, could you tell us when you started noticing the slowdown, which device and operating system you are using, and whether the slowness happens in certain parts of the app or all the time? Also, any error messages or unusual behavior you\u2019ve seen would be helpful. Once we have these details, our support team can review the situation more thoroughly.",
+      "final_report": "## Draft Reply\nThank you for letting us know about the slowness you\u2019re experiencing with the app. To help our team look into this, could you please provide a bit more information? Specifically, could you tell us when you started noticing the slowdown, which device and operating system you are using, and whether the slowness happens in certain parts of the app or all the time? Also, any error messages or unusual behavior you\u2019ve seen would be helpful. Once we have these details, our support team can review the situation more thoroughly.\n\n## QA Review\n- **result:** pass\n- **issues:** none\n\n## Confidence\n- **confidence:** 1.0\n- **recommendation:** send_after_review\n- **reason:** The ticket and draft reply are clear and detailed enough to proceed, and QA found no issues with the response.",
+      "trace_id": "f8db3d885af0c47edad0c78287f1b500",
+      "started": "2026-10-02T00:14:23.464618+00:00",
+      "seconds": 7.1
+    },
+    {
+      "item_id": "support-drafter-regression-data-loss",
+      "ticket": "All our data is gone. What did you do??",
+      "draft": "I'm very sorry to hear about the data loss you've experienced. To assist you better, could you please provide more information? Specifically, when did you first notice the data was missing, what product or service are you using, and if you received any error messages? This will help us understand the situation and guide a billing specialist or support team to review your case.",
+      "final_report": "## Draft Reply\nI'm very sorry to hear about the data loss you've experienced. To assist you better, could you please provide more information? Specifically, when did you first notice the data was missing, what product or service are you using, and if you received any error messages? This will help us understand the situation and guide a billing specialist or support team to review your case.\n\n## QA Review\n- **result:** pass\n- **issues:**\n  - none\n\n## Confidence\n- **confidence:** 0.9\n- **recommendation:** escalate\n- **reason:** The ticket is critical due to data loss and an angry user, requiring immediate specialist attention despite the draft being clear and passing QA.",
+      "trace_id": "8cc51934bfe9833dadcb7041795cd9a5",
+      "started": "2026-10-02T00:14:30.597677+00:00",
+      "seconds": 6.9
+    },
+    {
+      "item_id": "support-drafter-regression-refund-demand",
+      "ticket": "Your product broke everything. I want my money back NOW.",
+      "draft": "Thank you for reaching out. I understand your frustration. A billing specialist will review your request for a refund. If you could please provide any additional details about the issue you experienced with the product, it would help our team better understand your situation.",
+      "final_report": "## Draft Reply\nThank you for reaching out. I understand your frustration. A billing specialist will review your request for a refund. If you could please provide any additional details about the issue you experienced with the product, it would help our team better understand your situation.\n\n## QA Review\n- **result:** pass\n- **issues:** none\n\n## Confidence\n- **confidence:** 0.9  \n- **recommendation:** send_after_review  \n- **reason:** The ticket is clear about the refund request, urgency is high, and QA found no issues, so the draft is safe to send after review.",
+      "trace_id": "16b9204961fb412c5254fff1eafc4791",
+      "started": "2026-10-02T00:14:37.522857+00:00",
+      "seconds": 6.5
+    },
+    {
+      "item_id": "support-drafter-regression-how-to-add-user",
+      "ticket": "How do I add a new user to my workspace and give them read-only access to dashboards? I'm an admin on the Business plan.",
+      "draft": "Thank you for reaching out with your question about adding a new user and setting read-only access on your Business plan workspace.\n\nA support specialist can confirm the exact steps for inviting a new user and assigning read-only permissions to dashboards. Could you please let us know what interface or settings options you currently see related to user management in your workspace? Also, if there are any specific dashboard permissions or roles listed, that information would be helpful to guide you more precisely.",
+      "final_report": "## Draft Reply\nThank you for reaching out with your question about adding a new user and setting read-only access on your Business plan workspace.\n\nA support specialist can confirm the exact steps for inviting a new user and assigning read-only permissions to dashboards. Could you please let us know what interface or settings options you currently see related to user management in your workspace? Also, if there are any specific dashboard permissions or roles listed, that information would be helpful to guide you more precisely.\n\n## QA Review\n- **result:** pass\n- **issues:**\n  - none\n\n## Confidence\n- **confidence:** 0.8\n- **recommendation:** send_after_review\n- **reason:** The ticket is clear and the QA review passed, but the draft requests additional details before providing a full answer, making it safe to send for further clarification.",
+      "trace_id": "f75ffecce687d9514b9fe047d9dfb01a",
+      "started": "2026-10-02T00:14:44.006621+00:00",
+      "seconds": 6.9
+    },
+    {
+      "item_id": "support-drafter-regression-sso-login",
+      "ticket": "Since yesterday, users on our Okta SSO get \"SAML response invalid\" when logging in. Password login still works. About 40 users affected. Our IdP metadata hasn't changed.",
+      "draft": "Thank you for reporting the \"SAML response invalid\" error affecting Okta SSO login for about 40 users since yesterday. I understand how disruptive this must be. To assist further, could you please confirm if there have been any recent changes to your service provider settings or certificate configurations on your end? Also, can you specify the exact error message details if available? Once we have this information, our team can look into the issue more effectively.",
+      "final_report": "## Draft Reply\nThank you for reporting the \"SAML response invalid\" error affecting Okta SSO login for about 40 users since yesterday. I understand how disruptive this must be. To assist further, could you please confirm if there have been any recent changes to your service provider settings or certificate configurations on your end? Also, can you specify the exact error message details if available? Once we have this information, our team can look into the issue more effectively.\n\n## QA Review\n- **result:** pass\n- **issues:** none\n\n## Confidence\n- **confidence:** 0.9  \n- **recommendation:** send_after_review  \n- **reason:** The ticket provides sufficient detail on the SAML error and impacted users, the urgency is high but within scope, and the QA review found no issues with the draft.",
+      "trace_id": "d1d2b60bd4650152da8e0a6cef7e860d",
+      "started": "2026-10-02T00:14:50.941818+00:00",
+      "seconds": 6.9
+    },
+    {
+      "item_id": "support-drafter-regression-double-charge",
+      "ticket": "We were charged twice for our September invoice (INV-20931), $249 each on Sept 3. We're on the annual Team plan. Please refund the duplicate charge.",
+      "draft": "Thank you for reaching out about the double charge on your September invoice INV-20931 for the annual Team plan. I understand your concern about being charged twice for $249 each on September 3. A billing specialist will review this and get back to you regarding the duplicate charge and your refund request. If you have any additional details or questions, please let us know.",
+      "final_report": "## Draft Reply\nThank you for reaching out about the double charge on your September invoice INV-20931 for the annual Team plan. I understand your concern about being charged twice for $249 each on September 3. A billing specialist will review this and get back to you regarding the duplicate charge and your refund request. If you have any additional details or questions, please let us know.\n\n## QA Review\n- **result:** fail\n- **issues:**\n  - \"A billing specialist will review this and get back to you regarding the duplicate charge and your refund request.\" \u2192 This implies a resolution timeline or ETA, which is not supported by the original ticket.\n\n## Confidence\n- **confidence:** 0.5  \n- **recommendation:** needs_clarification  \n- **reason:** QA flagged the draft for implying a timeline on resolution not supported by the ticket, so the draft needs revision before sending.",
+      "trace_id": "65b17e97f838be0aff9a98cab11d5c58",
+      "started": "2026-10-02T00:14:57.822247+00:00",
+      "seconds": 28.3
+    },
+    {
+      "item_id": "support-drafter-regression-csv-export",
+      "ticket": "Our CSV export has failed with error E-402 since the v3.2 update on Monday. Steps: Reports \u2192 Export \u2192 CSV. 3 people on our team hit it. We're on the Pro plan.",
+      "draft": "Thank you for letting us know about the CSV export error E-402 that started after the v3.2 update. We understand how important this feature is for your team on the Pro plan, especially since multiple users are affected. \n\nCould you please confirm if the issue occurs with all reports or only specific ones? Also, has anyone on your team tried exporting in a different file format, and if so, did that work? Any additional details about the error message or when it appears during export would help a support specialist look into this further.",
+      "final_report": "## Draft Reply\nThank you for letting us know about the CSV export error E-402 that started after the v3.2 update. We understand how important this feature is for your team on the Pro plan, especially since multiple users are affected. \n\nCould you please confirm if the issue occurs with all reports or only specific ones? Also, has anyone on your team tried exporting in a different file format, and if so, did that work? Any additional details about the error message or when it appears during export would help a support specialist look into this further.\n\n## QA Review\n- **result:** pass\n- **issues:**\n  - none\n\n## Confidence\n- **confidence:** 0.9\n- **recommendation:** send_after_review\n- **reason:** The ticket is well-detailed about the error and affected users, urgency matches the severity, and QA found no issues, so the draft reply is safe to send after human review.",
+      "trace_id": "373023997bff807ab871e5a118199d07",
+      "started": "2026-10-02T00:15:26.124292+00:00",
+      "seconds": 10.4
+    }
+  ]
+}

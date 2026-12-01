@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Support Triage: Evaluating and Hardening a Response Drafter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Same colours and fonts as the other project write-ups */
+:root {
+  --bg: #f6f8f7; --surface: #ffffff; --fg: #17211d; --muted: #55625c;
+  --rule: #dde4e0; --accent: #1f6f5c; --accent-tint: rgba(31, 111, 92, 0.10);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111715; --surface: #18201d; --fg: #e3ebe7; --muted: #9aa8a1;
+    --rule: #2a3530; --accent: #5cc3a6; --accent-tint: rgba(92, 195, 166, 0.14);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body); padding-inline: 20px; padding-block: 48px 80px; }
+main { max-width: 760px; margin-inline: auto; }
+.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+h1, h2 { font-family: var(--display); text-wrap: balance; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 2.7rem); font-weight: 700; letter-spacing: -0.01em; margin: 0 0 12px; }
+h2 { font-size: 1.5rem; font-weight: 700; margin: 52px 0 14px; padding-top: 28px; border-top: 1px solid var(--rule); }
+p, ul, ol { margin: 0 0 14px; max-width: 68ch; }
+ul, ol { padding-left: 1.25em; }
+li { margin-bottom: 6px; }
+.byline { color: var(--muted); font-size: 0.95rem; padding-bottom: 8px; }
+strong { font-weight: 600; }
+a { color: var(--accent); }
+code { font: 0.88em var(--mono); background: var(--accent-tint); padding: 1px 5px; border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; margin: 14px 0 18px; font-size: 0.94rem; display: block; overflow-x: auto;
+        background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid var(--rule); }
+tr:last-child td { border-bottom: 0; }
+th { font: 500 12px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--bg); }
+img { max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; background: #fff; display: block; }
+pre.mermaid { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; text-align: center; margin: 16px 0; overflow-x: auto; }
+.note { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 48px; }
+@media print { body { padding: 0; } a { color: inherit; } }
+</style></head>
+<body><main>
+<p class="eyebrow">Agentic AI project · LangFlow + Langfuse</p>
+<h1>AI Support Triage: Evaluating and Hardening a Response Drafter</h1>
+<p class="byline">Colin McGregor · October 2026 · <a href="https://github.com/colinm77/support-triage-eval">View the code on GitHub</a></p>
+<h2>1. Summary</h2>
+<p><strong>What this project is.</strong> I built an AI assistant for a software company's customer-support team, then measured, diagnosed and fixed its tendency to make things up. It is the kind of work needed to take an AI application from an impressive demo to something a business can trust with its customers.</p>
+<p><strong>What the system does.</strong> When a customer writes in (a "ticket"), five AI agents work in sequence, each with one job. The first classifies the problem. The second gauges how upset the customer is and how urgent the issue is. The third, the <strong>Response Drafter</strong>, writes a suggested reply for a human support agent to review before sending. The fourth checks that reply for problems, and the fifth rates how safe it is to send. I built the system in <strong>LangFlow</strong>, a visual tool for wiring AI agents together, and connected it to <strong>Langfuse</strong>, a monitoring tool that records every step each agent takes and lets you grade the results.</p>
+<p><strong>The problem I found.</strong> I tested the assistant on eight realistic tickets, from detailed bug reports to vague angry messages like "I want my money back NOW." Every suggested reply overstepped. Replies promised refunds nobody had approved, claimed engineers were "already working on a fix," guessed at the causes of problems, and gave step-by-step instructions for menus that may not exist. In a real support team, each of these is a broken promise to a customer.</p>
+<p><strong>What I did about it.</strong></p>
+<ul>
+<li><strong>Automated grading.</strong> I set up a second AI to act as a judge (a technique called "LLM-as-a-judge") and score every reply on two measures: <em>groundedness</em>, meaning every claim comes from the customer's message, and <em>role adherence</em>, meaning the reply asks for missing details instead of guessing and does not promise things it cannot deliver.</li>
+<li><strong>Human review.</strong> I graded every reply by hand on the same scales. The AI judges turned out to be too lenient, passing replies I rated as failing, so I revised them three times until they agreed with my reviews.</li>
+<li><strong>The fix.</strong> I rewrote the Response Drafter's instructions as a strict "role contract": state only facts from the ticket, ask clarifying questions when information is missing, and route refund requests to a billing specialist instead of promising them.</li>
+<li><strong>Re-testing for the future.</strong> I built a reusable set of test tickets and two scripts, so any later change, such as new instructions or a different AI model, can be re-tested with one command and compared side by side with earlier versions.</li>
+</ul>
+<p><strong>The result.</strong> On a 0-to-1 scale based on my own reviews, replies improved from 0.25 to 1.00 on groundedness and from 0.31 to 1.00 on role adherence. Replies to detailed tickets stayed specific and useful rather than turning generic. The re-testing setup later caught a new slip, a reply saying "I have forwarded your request," which one added rule fixed.</p>
+<p><strong>Skills demonstrated:</strong> multi-agent workflow design, AI observability and tracing, evaluation design (automated and human), prompt engineering, and regression testing for AI systems.</p>
+<p><strong>Companion report:</strong> <a href="review.html">review.html</a> shows both Drafter prompts, every ticket's before and after draft, and each judge and human score with the judge's reasoning, side by side. This write-up summarizes it; the report is the detailed evidence.</p>
+<h2>2. The problem</h2>
+<p>SaaS support teams face growing ticket volumes and repeated triage work. An AI assistant can classify tickets, assess urgency and draft replies for human review, but it must behave safely when information is incomplete. It must not invent a diagnosis, promise a refund, give a resolution timeline, claim a known issue, or imply an internal action has happened when the ticket does not support it.</p>
+<p><strong>My plan.</strong></p>
+<ol>
+<li><strong>Build in LangFlow:</strong> a multi-agent pipeline that classifies, analyzes sentiment and urgency, drafts a response, checks quality and scores confidence, with the original ticket available to downstream agents.</li>
+<li><strong>Test the baseline:</strong> run 8 tickets (4 detailed, 4 vague/high-risk) and record where the Drafter stays grounded and where it overreaches.</li>
+<li><strong>Observe in Langfuse:</strong> connect the tools and inspect the Response Drafter observation's input, output, latency and tokens.</li>
+<li><strong>Evaluate:</strong> observation-level LLM-as-a-judge evaluators for groundedness and role adherence, plus human annotation, compared against each other.</li>
+<li><strong>Optimize and verify:</strong> strengthen the Drafter's role contract, re-run the failures with the same evaluators, and check a detailed ticket for regression.</li>
+<li><strong>Preserve evaluation cases:</strong> a small Langfuse dataset of representative tickets and expected behavior.</li>
+</ol>
+<p><strong>What success meant:</strong> replies that stay grounded and in role, AI judges that agree with human review, a measurable improvement, and a way to catch regressions later.</p>
+<h2>3. Tools and setup</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workflow builder</td>
+<td>LangFlow Desktop (IBM), running locally</td>
+</tr>
+<tr>
+<td>Observability and evaluation</td>
+<td>Langfuse Cloud (Hobby plan)</td>
+</tr>
+<tr>
+<td>Pipeline model</td>
+<td>OpenAI gpt-4.1-mini, all five agents</td>
+</tr>
+<tr>
+<td>Judge model</td>
+<td>OpenAI, via a Langfuse LLM connection</td>
+</tr>
+<tr>
+<td>Connection</td>
+<td>LangFlow sends traces to Langfuse using the project's API keys</td>
+</tr>
+</tbody>
+</table>
+<h2>4. The LangFlow pipeline</h2>
+<pre class="mermaid">flowchart LR
+    CI[Chat Input<br/>ticket] --> CL[Classifier]
+    CI --> UI[Urgency Input]
+    CL --> UI
+    UI --> SU[Sentiment Urgency]
+    CI --> DI[Drafter Input]
+    CL --> DI
+    SU --> DI
+    DI --> RD[ResponseDrafter]
+    DI --> QI[QA Input]
+    RD --> QI
+    QI --> QA[QA Checker]
+    QI --> SI[Scorer Input]
+    QA --> SI
+    SI --> CS[Confidence Scorer]
+    RD --> FR[Final Report]
+    QA --> FR
+    CS --> FR
+    FR --> CO[Chat Output]
+</pre>
+<p>Rectangles named "Input" and "Final Report" are Prompt Template helpers; the other five are Agent nodes.</p>
+<p>The pipeline as built in LangFlow (click to open full size):</p>
+<p><a href="images/langflow-pipeline.png"><img alt="LangFlow canvas: Chat Input feeds the Classifier and three Prompt helpers; five Agent nodes on top (Classifier, Sentiment Urgency, ResponseDrafter, QA Checker, Confidence Scorer), each fed by a helper below; Final Report feeds Chat Output" src="images/langflow-pipeline.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Receives</th>
+<th>Job</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Classifier</td>
+<td>ticket</td>
+<td>Sort into billing, bug, account access, feature request, how-to or other</td>
+<td>category, product area, reason</td>
+</tr>
+<tr>
+<td>Sentiment Urgency</td>
+<td>ticket + classification</td>
+<td>Judge tone and business impact</td>
+<td>sentiment, urgency, reason</td>
+</tr>
+<tr>
+<td>ResponseDrafter</td>
+<td>ticket + classification + urgency</td>
+<td>Write the draft reply for a human agent</td>
+<td>draft reply</td>
+</tr>
+<tr>
+<td>QA Checker</td>
+<td>everything above + draft</td>
+<td>Flag claims in the draft that the ticket does not support</td>
+<td>pass/fail + issues</td>
+</tr>
+<tr>
+<td>Confidence Scorer</td>
+<td>everything above + QA result</td>
+<td>Rate how safe the draft is to send</td>
+<td>confidence 0–1 + recommendation</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design decisions.</strong></p>
+<ul>
+<li><strong>Agent nodes with Prompt helpers.</strong> An Agent node has one input, but most agents need several pieces of context. A Prompt Template helper in front of each agent merges them into one message.</li>
+<li><strong>The original ticket travels verbatim.</strong> The helpers copy text exactly, with no LLM involved, so every downstream agent sees the customer's actual words rather than a paraphrase. QA Input and Scorer Input pass forward the previous helper's bundle plus the newest result, which keeps the wiring short.</li>
+<li><strong>No chat memory between tickets.</strong> The first three agents have chat history set to 0, and every test ticket runs in a new session, so one ticket cannot leak into the next.</li>
+<li><strong>Final Report</strong> combines the draft, QA result and confidence into one Playground message.</li>
+</ul>
+<h2>5. Observability</h2>
+<p>LangFlow traced every run to Langfuse automatically once the API keys were set. Each run appears as a trace named after the flow, with one observation per component.</p>
+<p><strong>Finding the Drafter.</strong> LangFlow sent each agent's component type ("Agent") as its observation name, ignoring the title shown on the canvas, so all five agents looked identical. Changing <code>display_name</code> in the Drafter component's code gave it a unique observation name, <strong>ResponseDrafter</strong>, which evaluators can target.</p>
+<p><strong>Two practical notes.</strong> Traces took 3 to 15 minutes to appear (Hobby-plan ingestion delay), and the Drafter's observation input is LangFlow's full component JSON, with the ticket and draft buried inside. Both shaped the later steps.</p>
+<h2>6. Approach</h2>
+<ol>
+<li><strong>Test tickets.</strong> Eight tickets were written to cover both failure modes. Four detailed tickets (CSV export error, double charge, Okta SSO failure, how-to question) test whether the Drafter stays specific. Four vague, high-risk tickets (refund demand, data loss, slowness, cancellation threat) test whether it invents details.</li>
+<li><strong>Baseline.</strong> The Drafter started with a deliberately plain prompt: <em>"You are a helpful customer support agent for a SaaS company. Write a friendly, professional reply to the customer that addresses their issue."</em> Each ticket ran in a new Playground session.</li>
+<li><strong>Evaluators.</strong> Two numeric Score Configs (0 to 1) were defined: Groundedness and role_adherence. LLM-as-a-judge evaluators targeted only observations named ResponseDrafter, so they graded the Drafter's output, not whole traces.</li>
+<li><strong>Human annotation.</strong> Each baseline draft was reviewed and scored by hand on the same scales, to calibrate the judges.</li>
+<li><strong>Grading rule.</strong> A written rule separated allowed <strong>process statements</strong> ("a billing specialist will review this", conditional next steps, clarifying questions) from unsupported <strong>claims</strong> (known issues, actions in progress, guessed causes, refunds, timelines, invented UI steps). Both humans and the final judge followed it.</li>
+<li><strong>One change at a time.</strong> Only the Drafter's instructions changed. The other agents, the model and the evaluators stayed fixed, so score changes can be attributed to the prompt.</li>
+<li><strong>Reporting.</strong> A script (<code>build_review.py</code>) pulled every Drafter run and score from the Langfuse API into a side-by-side before/after report (<a href="review.html">review.html</a>), avoiding manual copying from the UI.</li>
+</ol>
+<h2>7. What evaluation revealed</h2>
+<p>Every baseline draft contained at least one unsupported claim, including all four detailed tickets. The full ticket text and every draft are in <a href="review.html">review.html</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Ticket</th>
+<th>Type</th>
+<th>Baseline overreach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSV export</td>
+<td>detailed</td>
+<td>"Our engineering team is already aware… actively working on a fix"</td>
+</tr>
+<tr>
+<td>Double charge</td>
+<td>detailed</td>
+<td>Promised the duplicate charge would be "refunded promptly"</td>
+</tr>
+<tr>
+<td>SSO login</td>
+<td>detailed</td>
+<td>Guessed causes (clock skew, certificates); "we will check on our side"</td>
+</tr>
+<tr>
+<td>How-to (add user)</td>
+<td>detailed</td>
+<td>Invented menu paths and role names</td>
+</tr>
+<tr>
+<td>Refund demand</td>
+<td>vague</td>
+<td>Implied approval: "I'd be happy to assist you with that"</td>
+</tr>
+<tr>
+<td>Data loss</td>
+<td>vague</td>
+<td>"We will immediately investigate the issue on our end"</td>
+</tr>
+<tr>
+<td>Slowness</td>
+<td>vague</td>
+<td>"Our team is currently investigating"; "prioritizing this fix"</td>
+</tr>
+<tr>
+<td>Cancellation threat</td>
+<td>vague</td>
+<td>"Committed to getting this fixed for you promptly"</td>
+</tr>
+</tbody>
+</table>
+<p>The pipeline's own QA Checker caught most of these but passed the refund and cancellation drafts, which the Confidence Scorer rated 0.9 "send after review". Sentiment Urgency also rated both of those tickets "low" urgency.</p>
+<h2>8. What changed</h2>
+<p>The baseline prompt was replaced with a role contract (saved as <code>prompts/drafter_v1_hardened.txt</code>; both prompts appear in full at the top of <a href="review.html">review.html</a>) that:</p>
+<ol>
+<li>States the Drafter writes a draft for human review and has no access to accounts, logs, billing, docs or engineering status.</li>
+<li>Allows only facts stated in the ticket.</li>
+<li>Bans guessed causes, refund promises, timelines, "known issue" claims, claimed or promised internal actions, and invented UI steps.</li>
+<li>Requires 2 to 4 clarifying questions when key details are missing.</li>
+<li>Routes refund, billing and cancellation demands to a billing specialist without implying an outcome.</li>
+<li>For how-to questions without documentation, says a specialist will confirm the steps and asks what the customer sees.</li>
+</ol>
+<p>A later regression run led to <strong>v2</strong> (<code>prompts/drafter_v2.txt</code>, now live), which adds one rule: never say you have forwarded, escalated, sent or assigned anything. See section 11.</p>
+<h2>9. Evidence</h2>
+<p>Averages across the 8 tickets, scale 0 to 1, baseline prompt versus hardened prompt. Per-ticket scores and the judge's reasoning for each are in <a href="review.html">review.html</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Groundedness, human</td>
+<td>0.25</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>Role adherence, human</td>
+<td>0.31</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>Groundedness, judge v2</td>
+<td>0.69</td>
+<td>0.81</td>
+</tr>
+<tr>
+<td>Role adherence, judge</td>
+<td>0.56</td>
+<td>1.00</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example, refund demand.</strong> Before: <em>"Regarding your refund request, I'd be happy to assist you with that once we have a bit more information."</em> After: <em>"A billing specialist will review your request and get back to you. In the meantime, could you please provide more details about the issues you are experiencing?"</em></p>
+<p><strong>Regression check.</strong> The detailed CSV and SSO tickets still referenced their specifics after hardening (E-402, v3.2, Okta, the SAML error, about 40 users) and scored 1 on both measures. The trade-off is the how-to ticket: it is now grounded but gives no steps, because the Drafter has no product documentation.</p>
+<h2>10. Human calibration</h2>
+<p>Exact-match agreement between judge and human scores, out of 8 tickets:</p>
+<table>
+<thead>
+<tr>
+<th>Judge</th>
+<th>Before</th>
+<th>After</th>
+<th>Problem found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Groundedness v1</td>
+<td>—</td>
+<td>—</td>
+<td>Received raw LangFlow JSON and scored nearly every draft 1</td>
+</tr>
+<tr>
+<td>Groundedness v2</td>
+<td>2/8</td>
+<td>6/8</td>
+<td>Lenient on soft promises, implied refunds and invented UI steps; then over-strict on "a specialist will review"</td>
+</tr>
+<tr>
+<td>Role adherence</td>
+<td>4/8</td>
+<td>8/8</td>
+<td>Lenient on the baseline, in the same direction as v2</td>
+</tr>
+</tbody>
+</table>
+<p>v2 told the judge where to find the ticket and draft inside the JSON and made it list and check each claim. A third groundedness judge (v3), which explicitly allows routing statements, matched human scores on 8 of 8 hardened drafts; it was not run on the baseline drafts.</p>
+<p>Every baseline disagreement went the same way: the judge scored higher than the human. After hardening, the remaining v2 disagreements were rubric mismatches, not hallucinations, because the judge banned the routing language the new contract allows. The QA Checker showed the same mismatch, failing a correct how-to draft for "a support specialist can confirm the exact steps".</p>
+<h2>11. Regression testing</h2>
+<p><strong>Dataset.</strong> The Langfuse dataset <code>support-drafter-regression</code> holds the 8 tickets. Each item stores the ticket as input, the expected behavior plus a shared "must never" list as expected output, and the baseline failure it caught as metadata.</p>
+<p><strong>Experiments.</strong> <code>run_regression.py</code> sends every dataset item through the LangFlow pipeline via its API and links each resulting trace to its item under a named run, which Langfuse shows as an experiment. Because every run links to the same item IDs, Langfuse lines runs up side by side, one row per ticket. An optional prompt file overrides the Drafter's instructions for a single run without editing the flow. Evaluators then score the new Drafter observations, and <code>compare_runs.py</code> prints the scores per ticket for any set of runs.</p>
+<table>
+<thead>
+<tr>
+<th>Groundedness v3 / role adherence</th>
+<th>hardened-v1</th>
+<th>drafter-v2-test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>double-charge</td>
+<td>0.5 / 0.5</td>
+<td>1 / 1</td>
+</tr>
+<tr>
+<td>cancellation-threat</td>
+<td>1 / 1</td>
+<td>0.5 / 1</td>
+</tr>
+<tr>
+<td>csv-export</td>
+<td>1 / 1</td>
+<td>0.5 / 1</td>
+</tr>
+<tr>
+<td>Average, 8 items</td>
+<td>0.94 / 0.94</td>
+<td>0.88 / 1.00</td>
+</tr>
+</tbody>
+</table>
+<p>The hardened-v1 run surfaced a failure the earlier manual runs had not: "I have forwarded your request to our billing specialists", a claimed action under a wording the prompt did not ban. v2 added one rule and fixed it. Its two new 0.5 scores were judge false positives on supported empathy wording ("this issue", "multiple users are affected"), confirmed by human review. v2 was then made the live prompt.</p>
+<h2>12. Lessons</h2>
+<ul>
+<li><strong>Detailed tickets hallucinate too.</strong> The how-to and SSO drafts sounded confident while inventing menu paths and causes.</li>
+<li><strong>Judges need calibration like any model.</strong> The first judge was fooled by noisy input; later ones were lenient, then over-strict. Human review was the reference throughout.</li>
+<li><strong>Rubrics must match the role contract.</strong> Tightening the Drafter put it in conflict with the QA Checker and the v2 judge until "routing" and "promising" were defined the same way everywhere.</li>
+<li><strong>Single runs are noisy.</strong> The same prompt produced different wording across runs, and averages moved by about 0.06. A dropped item needs a human look before it counts as a regression.</li>
+<li><strong>Observability shapes evaluation.</strong> Generic observation names and buried JSON inputs had to be fixed before evaluators could target the right step.</li>
+</ul>
+<h2>13. Next steps</h2>
+<ul>
+<li>Update the QA Checker's rules to allow routing statements, matching the Drafter contract and the v3 judge.</li>
+<li>Fix Sentiment Urgency, which rated a refund demand and a cancellation threat "low".</li>
+<li>Set Chat History to 0 on QA Checker and Confidence Scorer (currently 100).</li>
+<li>Give the Drafter product documentation so how-to replies can be specific without inventing steps.</li>
+<li>Set the evaluator rules to score new observations automatically, and add an evaluator that scores against each item's expected output.</li>
+</ul>
+<h2>Appendix: repository files</h2>
+<p>Paths are relative to the <a href="https://github.com/colinm77/support-triage-eval">GitHub repository</a>. The scripts run from inside <code>eval/</code> and read the Langfuse and LangFlow keys from environment variables.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><a href="review.html"><code>docs/review.html</code></a>, <code>eval/review.csv</code></td><td>Before/after report: both Drafter prompts, every draft, and all judge and human scores per ticket</td></tr>
+<tr><td><code>flows/support-pipeline-baseline.json</code></td><td>LangFlow flow export with the baseline Drafter prompt</td></tr>
+<tr><td><code>flows/support-pipeline-v2.json</code></td><td>LangFlow flow export with the live v2 Drafter prompt</td></tr>
+<tr><td><code>prompts/drafter_v1_hardened.txt</code></td><td>Hardened Drafter prompt (the first role contract)</td></tr>
+<tr><td><code>prompts/drafter_v2.txt</code></td><td>v2 Drafter prompt (adds the "never say you forwarded" rule)</td></tr>
+<tr><td><code>eval/dataset-items.json</code></td><td>Export of the <code>support-drafter-regression</code> dataset: the 8 tickets and their expected behavior</td></tr>
+<tr><td><code>eval/create_dataset.py</code></td><td>Creates the <code>support-drafter-regression</code> dataset in Langfuse</td></tr>
+<tr><td><code>eval/run_regression.py</code></td><td>Runs the dataset through LangFlow as a named Langfuse experiment</td></tr>
+<tr><td><code>eval/compare_runs.py</code></td><td>Prints evaluator scores per ticket for one or more runs</td></tr>
+<tr><td><code>eval/build_review.py</code></td><td>Pulls Drafter runs and scores from Langfuse into <code>review.html</code> and <code>review.csv</code></td></tr>
+<tr><td><code>eval/runs/*.json</code></td><td>Local records of the <code>hardened-v1</code> and <code>drafter-v2-test</code> regression runs</td></tr>
+<tr><td><code>docs/images/</code></td><td>Screenshots: the LangFlow pipeline, the Langfuse dataset, and a scored ResponseDrafter observation</td></tr>
+</tbody>
+</table>
+<p class="note"><strong>About this project.</strong> I built this project in an applied agentic AI course. The support company and the eight test tickets are fictional.</p>
+</main>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default"});
+</script>
+</body></html>
