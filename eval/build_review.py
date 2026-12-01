@@ -252,7 +252,22 @@ h2{{margin:0 0 6px;font-size:17px}} h3{{margin:0 0 6px;font-size:13px;text-trans
 .col{{min-width:0}} .prompt{{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.45 ui-monospace,monospace}} .missing{{color:var(--muted);font-style:italic}}
 .score{{padding:6px 0;border-top:1px solid var(--line);font-size:14px}} .why{{color:var(--muted);font-size:13px}} .ids{{color:var(--muted);font-size:12px}}
 table{{border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px}} td,th{{padding:8px 14px;border-bottom:1px solid var(--line);text-align:left}} .n{{color:var(--muted);font-size:12px}}
-</style></head><body><main><h1>Response Drafter: before vs after</h1>
+
+.crumbs {{ max-width: 760px; margin: 0 auto 40px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; padding-bottom: 12px; border-bottom: 1px solid var(--rule, var(--line)); font: 14px/1.4 var(--body, system-ui, sans-serif); }}
+.crumbs ol {{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; }}
+.crumbs li + li::before {{ content: "\203A"; color: var(--muted); margin-right: 8px; }}
+.crumbs a {{ color: var(--accent); text-decoration: none; }}
+.crumbs a:hover, .crumbs a:focus-visible {{ text-decoration: underline; }}
+.crumbs [aria-current] {{ color: var(--muted); }}
+.backlink {{ max-width: 760px; margin: 56px auto 0; padding-top: 16px; border-top: 1px solid var(--rule, var(--line)); font: 14px/1.4 var(--body, system-ui, sans-serif); }}
+.backlink a {{ color: var(--accent); }}
+@media print {{ .crumbs, .backlink {{ display: none; }} }}
+.crumbs, .backlink {{ max-width: 1100px; }}
+</style></head><body><nav class="crumbs" aria-label="Breadcrumb">
+  <ol><li><a href="https://colinm77.github.io/">&larr; All projects</a></li><li><a href="write-up.html">AI Support Triage</a></li><li aria-current="page">Before/after review</li></ol>
+  <a href="https://github.com/colinm77/support-triage-eval">Code on GitHub &#8599;</a>
+</nav>
+<main><h1>Response Drafter: before vs after</h1>
 <h2 style="margin-top:20px">What changed in the Response Drafter</h2>
 <ul>{''.join(f"<li>{html.escape(c)}</li>" for c in CHANGES)}</ul>
 <div class='grid'><div class='col'><h3>Before (baseline prompt)</h3><pre class='prompt'>{html.escape(prompts.get("before", ""))}</pre></div>
@@ -260,7 +275,9 @@ table{{border-collapse:collapse;background:var(--card);border:1px solid var(--li
 <p class='why'>Only the Response Drafter prompt changed. Classifier, Sentiment Urgency, QA Checker, Confidence Scorer, model, and evaluators were unchanged (groundedness V3 was added afterwards as a separate judge experiment).</p>
 <h2 style="margin-top:20px">Scores</h2>
 <table><tr><th>Metric</th><th>Before (baseline)</th><th>After (hardened)</th></tr>{''.join(summary)}</table>
-{''.join(body)}</main></body></html>"""
+{''.join(body)}</main>
+<p class="backlink"><a href="https://colinm77.github.io/">&larr; Back to all projects</a></p>
+</body></html>"""
     (OUT_DIR.parent / "docs" / "review.html").write_text(page, encoding="utf-8")
     print(f"{len(rows)} drafter runs kept, {len(scores)} scores, score names: {score_names}")
     print(f"wrote {OUT_DIR / 'review.csv'} and docs/review.html")

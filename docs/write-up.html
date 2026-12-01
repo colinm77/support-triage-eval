@@ -43,11 +43,25 @@ img { max-width: 100%; height: auto; border: 1px solid var(--rule); border-radiu
 pre.mermaid { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; text-align: center; margin: 16px 0; overflow-x: auto; }
 .note { color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 48px; }
 @media print { body { padding: 0; } a { color: inherit; } }
+
+.crumbs { max-width: 760px; margin: 0 auto 40px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; padding-bottom: 12px; border-bottom: 1px solid var(--rule, var(--line)); font: 14px/1.4 var(--body, system-ui, sans-serif); }
+.crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.crumbs li + li::before { content: "\203A"; color: var(--muted); margin-right: 8px; }
+.crumbs a { color: var(--accent); text-decoration: none; }
+.crumbs a:hover, .crumbs a:focus-visible { text-decoration: underline; }
+.crumbs [aria-current] { color: var(--muted); }
+.backlink { max-width: 760px; margin: 56px auto 0; padding-top: 16px; border-top: 1px solid var(--rule, var(--line)); font: 14px/1.4 var(--body, system-ui, sans-serif); }
+.backlink a { color: var(--accent); }
+@media print { .crumbs, .backlink { display: none; } }
 </style></head>
-<body><main>
+<body><nav class="crumbs" aria-label="Breadcrumb">
+  <ol><li><a href="https://colinm77.github.io/">&larr; All projects</a></li><li aria-current="page">AI Support Triage</li></ol>
+  <a href="https://github.com/colinm77/support-triage-eval">Code on GitHub &#8599;</a>
+</nav>
+<main>
 <p class="eyebrow">Agentic AI project · LangFlow + Langfuse</p>
 <h1>AI Support Triage: Evaluating and Hardening a Response Drafter</h1>
-<p class="byline">Colin McGregor · October 2026 · <a href="https://github.com/colinm77/support-triage-eval">View the code on GitHub</a></p>
+<p class="byline">Colin McGregor · October 2026</p>
 <h2>1. Summary</h2>
 <p><strong>What this project is.</strong> I built an AI assistant for a software company's customer-support team, then measured, diagnosed and fixed its tendency to make things up. It is the kind of work needed to take an AI application from an impressive demo to something a business can trust with its customers.</p>
 <p><strong>What the system does.</strong> When a customer writes in (a "ticket"), five AI agents work in sequence, each with one job. The first classifies the problem. The second gauges how upset the customer is and how urgent the issue is. The third, the <strong>Response Drafter</strong>, writes a suggested reply for a human support agent to review before sending. The fourth checks that reply for problems, and the fifth rates how safe it is to send. I built the system in <strong>LangFlow</strong>, a visual tool for wiring AI agents together, and connected it to <strong>Langfuse</strong>, a monitoring tool that records every step each agent takes and lets you grade the results.</p>
@@ -403,6 +417,8 @@ pre.mermaid { background: var(--surface); border: 1px solid var(--rule); border-
 </table>
 <p class="note"><strong>About this project.</strong> I built this project in an applied agentic AI course. The support company and the eight test tickets are fictional.</p>
 </main>
+<p class="backlink"><a href="https://colinm77.github.io/">&larr; Back to all projects</a></p>
+
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
 mermaid.initialize({startOnLoad:true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default"});
