@@ -195,6 +195,8 @@ pre.mermaid { background: var(--surface); border: 1px solid var(--rule); border-
 <h2>5. Observability</h2>
 <p>LangFlow traced every run to Langfuse automatically once the API keys were set. Each run appears as a trace named after the flow, with one observation per component.</p>
 <p><strong>Finding the Drafter.</strong> LangFlow sent each agent's component type ("Agent") as its observation name, ignoring the title shown on the canvas, so all five agents looked identical. Changing <code>display_name</code> in the Drafter component's code gave it a unique observation name, <strong>ResponseDrafter</strong>, which evaluators can target.</p>
+<p>Langfuse's Tracing view filtered to <code>name:ResponseDrafter</code>, with the groundedness judge's score on each baseline draft (click to open full size):</p>
+<p><a href="images/groundedness-score.png"><img alt="Langfuse Tracing table filtered to name ResponseDrafter: 13 Drafter observations from 29 September, each with a groundedness V2 judge score of 0, 0.5 or 1 in the right-hand column" src="images/groundedness-score.png" /></a></p>
 <p><strong>Two practical notes.</strong> Traces took 3 to 15 minutes to appear (Hobby-plan ingestion delay), and the Drafter's observation input is LangFlow's full component JSON, with the ticket and draft buried inside. Both shaped the later steps.</p>
 <h2>6. Approach</h2>
 <ol>
@@ -342,6 +344,8 @@ pre.mermaid { background: var(--surface); border: 1px solid var(--rule); border-
 <p>Every baseline disagreement went the same way: the judge scored higher than the human. After hardening, the remaining v2 disagreements were rubric mismatches, not hallucinations, because the judge banned the routing language the new contract allows. The QA Checker showed the same mismatch, failing a correct how-to draft for "a support specialist can confirm the exact steps".</p>
 <h2>11. Regression testing</h2>
 <p><strong>Dataset.</strong> The Langfuse dataset <code>support-drafter-regression</code> holds the 8 tickets. Each item stores the ticket as input, the expected behavior plus a shared "must never" list as expected output, and the baseline failure it caught as metadata.</p>
+<p>The dataset in Langfuse (click to open full size):</p>
+<p><a href="images/langfuse-dataset.png"><img alt="Langfuse dataset support-drafter-regression: each row shows a ticket as input, the expected behavior as expected output, and the ticket type and baseline failure as metadata" src="images/langfuse-dataset.png" /></a></p>
 <p><strong>Experiments.</strong> <code>run_regression.py</code> sends every dataset item through the LangFlow pipeline via its API and links each resulting trace to its item under a named run, which Langfuse shows as an experiment. Because every run links to the same item IDs, Langfuse lines runs up side by side, one row per ticket. An optional prompt file overrides the Drafter's instructions for a single run without editing the flow. Evaluators then score the new Drafter observations, and <code>compare_runs.py</code> prints the scores per ticket for any set of runs.</p>
 <table>
 <thead>
