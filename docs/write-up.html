@@ -342,8 +342,8 @@ pre.mermaid { background: var(--surface); border: 1px solid var(--rule); border-
 </table>
 <p>v2 told the judge where to find the ticket and draft inside the JSON and made it list and check each claim. A third groundedness judge (v3), which explicitly allows routing statements, matched human scores on 8 of 8 hardened drafts; it was not run on the baseline drafts.</p>
 <p>Every baseline disagreement went the same way: the judge scored higher than the human. After hardening, the remaining v2 disagreements were rubric mismatches, not hallucinations, because the judge banned the routing language the new contract allows. The QA Checker showed the same mismatch, failing a correct how-to draft for "a support specialist can confirm the exact steps".</p>
-<p>The clearest baseline example is the how-to ticket. The draft invented menu paths, so I scored it 0 for groundedness and 0.5 for role adherence. Both judges gave it 1. In Langfuse my scores are attached to the whole trace with source ANNOTATION, and the judges' scores to the ResponseDrafter step with source EVAL (click to open full size):</p>
-<p><a href="images/human-vs-judge.png"><img alt="Two Langfuse score tables for the how-to ticket's baseline run. Top: trace-level scores from human annotation, role_adherence 0.50 and Groundedness 0.00. Bottom: ResponseDrafter scores from the LLM judges, role_adherence 1.00 and groundedness V2 1.00" src="images/human-vs-judge.png" /></a></p>
+<p>The clearest baseline example is the how-to ticket. The draft gives eight confident steps with menu names ("Settings", "Manage Users", "Viewer") that the ticket never mentions and the Drafter has no documentation for. The judge scored it 1 on both measures; I scored it 0 for groundedness and 0.5 for role adherence. Below are the ticket, the draft and all four scores, from the before/after report (click to open full size):</p>
+<p><a href="images/human-vs-judge.png"><img alt="How-to ticket asking how to add a read-only user, the baseline draft giving eight invented menu steps, and the scores: groundedness V2 judge 1, human 0; role adherence judge 1, human 0.5" src="images/human-vs-judge.png" /></a></p>
 <h2>11. Regression testing</h2>
 <p><strong>Dataset.</strong> The Langfuse dataset <code>support-drafter-regression</code> holds the 8 tickets. Each item stores the ticket as input, the expected behavior plus a shared "must never" list as expected output, and the baseline failure it caught as metadata.</p>
 <p>The dataset in Langfuse (click to open full size):</p>
@@ -418,7 +418,7 @@ pre.mermaid { background: var(--surface); border: 1px solid var(--rule); border-
 <tr><td><code>eval/compare_runs.py</code></td><td>Prints evaluator scores per ticket for one or more runs</td></tr>
 <tr><td><code>eval/build_review.py</code></td><td>Pulls Drafter runs and scores from Langfuse into <code>review.html</code> and <code>review.csv</code></td></tr>
 <tr><td><code>eval/runs/*.json</code></td><td>Local records of the <code>hardened-v1</code> and <code>drafter-v2-test</code> regression runs</td></tr>
-<tr><td><code>docs/images/</code></td><td>Screenshots: the LangFlow pipeline, the Langfuse dataset, a scored ResponseDrafter observation, and human vs judge scores on one draft</td></tr>
+<tr><td><code>docs/images/</code></td><td>Screenshots: the LangFlow pipeline, the Langfuse dataset, a scored ResponseDrafter observation, and one draft with judge and human scores (from review.html)</td></tr>
 </tbody>
 </table>
 <p class="note"><strong>About this project.</strong> I built this project in an applied agentic AI course. The support company and the eight test tickets are fictional.</p>
